@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Đêm Giáng Sinh An Lành — Khương Khánh Linh ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-sky="pastel">
+  <!-- Full-Screen TrueColor 24-bit ASCII 3D Canvas on #000000 -->
+  <canvas id="asciiCanvas" aria-label="Hoạt cảnh Đêm Giáng Sinh ASCII 3D TrueColor dành tặng Khương Khánh Linh"></canvas>
+
+  <!-- Floating Time-Synced Lyrics Across the Night Sky -->
+  <div class="sky-lyrics-layer" id="skyLyricsLayer" aria-live="polite"></div>
+
+  <!-- 2D Stardust Finger Trail & Pastel Confetti Overlay -->
+  <canvas id="stardustCanvas" aria-hidden="true"></canvas>
+
+  <!-- Background Song: Chẳng Giống Giáng Sinh -->
+  <audio id="bgAudio" src="./assets/chang-giong-giang-sinh.mp3" preload="auto" loop></audio>
+
+  <!-- Opening Scene: Floating Blush-Pink Envelope with Glowing Heart Wax Seal -->
+  <div class="envelope-stage" id="envelopeStage">
+    <div class="envelope-wrapper" id="envelopeWrapper" role="button" tabindex="0" aria-label="Chạm để mở phong bì quà Giáng Sinh">
+      <div class="envelope-back"></div>
+      <div class="envelope-inner-card">
+        <span class="inner-card-to">Merry Christmas</span>
+        <div class="inner-card-name">Khương Khánh Linh</div>
+      </div>
+      <div class="envelope-pocket"></div>
+      <div class="envelope-flap"></div>
+      <div class="wax-seal" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+      </div>
+    </div>
+
+    <p class="envelope-hint">
+      “Có một món quà Giáng sinh gửi tới <strong>Khương Khánh Linh</strong> — Chạm để mở”
+    </p>
+  </div>
+
+  <!-- Airy Glass HUD Controls -->
+  <div class="hud-layer" id="hudLayer">
+    <!-- Top Bar: Mini Vinyl Player + Progress + Santa Gift Counter + 3 View Modes + Sky + Zen -->
+    <header class="top-hud">
+      <div class="top-left-cluster hud-interactive">
+        <div class="music-pill">
+          <div class="mini-vinyl" id="miniVinyl" title="Bật/tắt nhạc">
+            <img src="./assets/linh-avatar.jpg" alt="Khương Khánh Linh" />
+          </div>
+          <div class="music-info">
+            <span class="music-title">Chẳng Giống Giáng Sinh</span>
+            <span class="music-sub"><span id="musicTimeTxt">0:00</span> · Khánh Linh</span>
+          </div>
+          <button class="mini-play-btn" id="miniPlayBtn" type="button" aria-label="Phát hoặc dừng nhạc">❚❚</button>
+        </div>
+
+        <button class="progress-badge" id="progressBadge" type="button" title="Lau tuyết đủ 3 lời chúc để mở khóa quà cuối trên ngôi sao đỉnh cây">
+          <span>🎁</span>
+          <span>Đã mở 0/3 lời chúc</span>
+        </button>
+
+        <div class="gift-drop-badge" title="Số hộp quà Ông già Noel đã thả xuống đồi tuyết">
+          <span>🛷</span>
+          <span class="hide-sm">Quà Santa:</span>
+          <strong id="santaGiftCount">0</strong>
+        </div>
+      </div>
+
+      <div class="top-right-cluster hud-interactive">
+        <!-- 3 View Modes Switcher -->
+        <div class="segmented-pill" id="viewModeSwitcher" role="group" aria-label="Chọn 3 chế độ xem">
+          <button class="seg-btn active" data-view-mode="all" type="button">Tất cả</button>
+          <button class="seg-btn" data-view-mode="tree" type="button">Chỉ cây thông 3D</button>
+          <button class="seg-btn" data-view-mode="santa" type="button">Chỉ Santa &amp; Xe trượt</button>
+        </div>
+
+        <!-- 3 Night Sky Atmospheres -->
+        <div class="segmented-pill" role="group" aria-label="Đổi hiệu ứng bầu trời đêm">
+          <button class="seg-btn sky-btn active" data-sky-mode="pastel" type="button">Đêm Sao</button>
+          <button class="seg-btn sky-btn" data-sky-mode="aurora" type="button">Cực Quang</button>
+          <button class="seg-btn sky-btn" data-sky-mode="sunset" type="button">Ánh Hồng</button>
+        </div>
+
+        <button class="pill-btn active" id="autoRotateBtn" type="button" title="Bật/tắt tự động xoay cây thông 3D">
+          <span>🔄</span>
+          <span class="hide-sm">Tự xoay</span>
+        </button>
+
+        <button class="pill-btn" id="zenModeBtn" type="button" title="Ẩn giao diện để ngắm cảnh đêm tuyết hoặc quay Story">
+          <span>👁️</span>
+          <span class="hide-sm">Quay Story</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Left Floating Rail: 4-Shape 3D Particle Morphing -->
+    <nav class="left-rail hud-interactive" aria-label="Biến hình hạt sáng 3D">
+      <div class="rail-label">Biến hình 3D</div>
+      <button class="morph-btn active" data-morph="tree" type="button" title="Cây thông Noel 3D">
+        <span>🎄</span>
+        <span class="morph-txt">Cây thông</span>
+      </button>
+      <button class="morph-btn" data-morph="heart" type="button" title="Trái tim 3D khối tròn đầy">
+        <span>💗</span>
+        <span class="morph-txt">Trái tim 3D</span>
+      </button>
+      <button class="morph-btn" data-morph="name" type="button" title="Thư pháp Khánh Linh 3D">
+        <span>✨</span>
+        <span class="morph-txt">Khánh Linh</span>
+      </button>
+      <button class="morph-btn" data-morph="snowflake" type="button" title="Bông tuyết pha lê 3D">
+        <span>❄️</span>
+        <span class="morph-txt">Bông tuyết</span>
+      </button>
+    </nav>
+
+    <!-- Right Floating Rail: Mic Blow, Hand Gestures, DIY Decorate & Snapshot -->
+    <aside class="right-rail hud-interactive">
+      <button class="pill-btn" id="micBlowBtn" type="button" title="Bật micro và thổi nhẹ để tạo cơn gió tuyết toàn màn hình">
+        <span>🌬️</span>
+        <span class="hide-sm">Thổi tuyết</span>
+      </button>
+      <button class="pill-btn" id="handGestureBtn" type="button" title="Điều khiển bằng cử chỉ tay qua Camera AI">
+        <span>✋</span>
+        <span class="hide-sm">Cử chỉ tay</span>
+      </button>
+      <button class="pill-btn" id="decorToggleBtn" type="button" title="Đổi màu nơ, gắn kẹo gậy & gửi sao điều ước">
+        <span>🎀</span>
+        <span class="hide-sm">Trang trí &amp; Ước</span>
+      </button>
+      <button class="pill-btn" id="snapshotBtn" type="button" title="Chụp ảnh đêm Giáng Sinh ASCII TrueColor tải về máy">
+        <span>📸</span>
+        <span class="hide-sm">Chụp kỷ niệm</span>
+      </button>
+    </aside>
+
+    <!-- Bottom Quick-Access Bar: 3 Frosted Wish Cards + 6-Photo Polaroid Memories -->
+    <footer class="bottom-hud hud-interactive">
+      <button class="wish-quick-btn" data-wish="0" type="button">
+        <span>🎀</span>
+        <span>Lời chúc 1</span>
+      </button>
+      <button class="wish-quick-btn" data-wish="1" type="button">
+        <span>🎁</span>
+        <span>Lời chúc 2</span>
+      </button>
+      <button class="wish-quick-btn" data-wish="2" type="button">
+        <span>🤍</span>
+        <span>Lời chúc 3</span>
+      </button>
+      <span class="hud-divider"></span>
+      <button class="wish-quick-btn" id="openGalleryBtn" type="button">
+        <span>🖼️</span>
+        <span>Ảnh của Linh (6)</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Zen Mode Restore Eye Icon -->
+  <button class="zen-restore-btn" id="zenRestoreBtn" type="button" title="Hiện lại giao diện điều khiển" aria-label="Hiện giao diện">👁️</button>
+
+  <!-- DIY Decorate & Personal Shooting-Star Wish Drawer -->
+  <section class="decor-drawer" id="decorDrawer" aria-label="Góc tự trang trí và gửi điều ước">
+    <div class="drawer-head">
+      <span class="drawer-title">🎀 Tự Trang Trí &amp; Gửi Sao Điều Ước</span>
+      <button class="drawer-close" id="drawerCloseBtn" type="button" aria-label="Đóng bảng">×</button>
+    </div>
+
+    <div class="drawer-section">
+      <span class="drawer-label">Đổi màu ruy-băng quà &amp; nơ trang trí:</span>
+      <div class="bow-swatches">
+        <button class="swatch-btn active" data-bow-color="#ff8fab" type="button">
+          <span class="swatch-dot" style="background:#ff8fab;"></span>
+          <span>Hồng phấn</span>
+        </button>
+        <button class="swatch-btn" data-bow-color="#fff7fb" type="button">
+          <span class="swatch-dot" style="background:#fff7fb;"></span>
+          <span>Ngọc trai</span>
+        </button>
+        <button class="swatch-btn" data-bow-color="#ffe29a" type="button">
+          <span class="swatch-dot" style="background:#ffe29a;"></span>
+          <span>Champagne</span>
+        </button>
+        <button class="swatch-btn" data-bow-color="#e63968" type="button">
+          <span class="swatch-dot" style="background:#e63968;"></span>
+          <span>Đỏ berry</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="drawer-label">Gắn thêm phụ kiện lên cây thông 3D:</span>
+      <div class="spawn-row">
+        <button class="spawn-btn" id="addCandyBtn" type="button">🍬 + Kẹo gậy</button>
+        <button class="spawn-btn" id="addBaubleBtn" type="button">🔮 + Quả châu</button>
+      </div>
+    </div>
+
+    <div class="drawer-section" style="margin-bottom:0;">
+      <span class="drawer-label">Viết điều ước Giáng Sinh của Khánh Linh (hóa thành sao sáng đậu lên cây):</span>
+      <div class="wish-input-group">
+        <input class="wish-input" id="personalWishInput" type="text" maxlength="160" placeholder="Nhập điều ước của Linh..." />
+        <button class="wish-send-btn" id="sendWishStarBtn" type="button">Gửi điều ước ✨</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MediaPipe Hand Gesture Preview Box (Hidden until enabled) -->
+  <div class="hand-cam-box" id="handCamBox">
+    <div class="hand-video-wrap">
+      <video id="handVideo" playsinline muted></video>
+    </div>
+    <div class="hand-status" id="handStatus">🖐️ Xòe tay · 🤏 Chụm ngón · 🫶 Tim</div>
+  </div>
+
+  <!-- Universal Pastel Modal (Scratch-to-Reveal Cards, Unlimited Voucher, Polaroid Album, Personal Star) -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Đóng">×</button>
+      <div id="modalContentHost"></div>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <script src="./scene3d.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
