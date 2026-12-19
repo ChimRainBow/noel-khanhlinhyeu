@@ -448,12 +448,10 @@
     const api = window.AsciiScene3D;
     StatePersistence.save({
       v: 2,
-      unlockedWishes: Array.from(unlockedWishes),
       customBowRgb: (api && api.getBowRgb) ? api.getBowRgb() : null,
       customBowHex: currentBowHex,
       customOrnaments3D: (api && api.getCustomOrnaments) ? api.getCustomOrnaments() : [],
       userWishStars3D: (api && api.getUserWishStars) ? api.getUserWishStars() : [],
-      voucherActivated,
       discoveredEggs: Array.from(discoveredEggs),
       sfxEnabled
     });
@@ -462,6 +460,7 @@
   function applySavedState() {
     const saved = StatePersistence.load();
     if (!saved) {
+      updateWishProgressBadge(false);
       updateSfxUI();
       updateSecretCounterUI();
       refreshDecorDrawerUI();
@@ -471,7 +470,6 @@
     if (typeof saved.sfxEnabled === 'boolean') {
       sfxEnabled = saved.sfxEnabled;
     }
-    voucherActivated = Boolean(saved.voucherActivated);
 
     if (Array.isArray(saved.discoveredEggs)) {
       saved.discoveredEggs.forEach((id) => {
@@ -501,21 +499,8 @@
       window.AsciiScene3D.restoreUserWishStars(saved.userWishStars3D);
     }
 
-    if (Array.isArray(saved.unlockedWishes)) {
-      saved.unlockedWishes.forEach((rawId) => {
-        const idx = Number(rawId);
-        if (Number.isInteger(idx) && idx >= 0 && idx < WISHES.length) {
-          unlockedWishes.add(idx);
-          if (window.AsciiScene3D && window.AsciiScene3D.setWishUnlocked) {
-            window.AsciiScene3D.setWishUnlocked(idx);
-          }
-          const btn = document.querySelector(`.wish-quick-btn[data-wish="${idx}"]`);
-          if (btn) btn.classList.add('done');
-        }
-      });
-      updateWishProgressBadge(true);
-    }
-
+    // Wishes and voucher reset each visit so every opening starts fresh at 0/6.
+    updateWishProgressBadge(false);
     updateSfxUI();
     updateSecretCounterUI();
     refreshDecorDrawerUI();
@@ -1804,7 +1789,6 @@
     }
 
     updateWishProgressBadge(false);
-    persistCurrentState();
 
     const nextCfg = getWishActionState(wishIdx);
     if (hintEl) {
@@ -2117,7 +2101,6 @@
     claimBtn.addEventListener('click', () => {
       if (!voucherActivated) {
         voucherActivated = true;
-        persistCurrentState();
         stampEl.classList.remove('static');
         void stampEl.offsetWidth;
         stampEl.classList.add('stamped');

@@ -32,6 +32,11 @@ assert.ok(css.includes('.wish-dock') && oneFile.includes('.wish-dock'), 'CSS/1Fi
 assert.ok(css.includes('.author-credit') && oneFile.includes('.author-credit'), 'CSS/1File missing .author-credit');
 assert.ok(oneFile.includes('function setUserWishStarStatus(idx, status)'), '1File HTML missing scene3d status helper');
 assert.ok(oneFile.includes('async function sendWishToOwner(wishText, senderName)'), '1File HTML missing app sendWishToOwner');
+for (const [label, src] of [['app.js', appCode], ['1File HTML', oneFile]]) {
+  assert.ok(!src.includes('saved.unlockedWishes'), `${label} must not restore saved.unlockedWishes`);
+  assert.ok(!src.includes('saved.voucherActivated'), `${label} must not restore saved.voucherActivated`);
+  assert.ok(!src.includes('unlockedWishes: Array.from(unlockedWishes)'), `${label} must not persist unlockedWishes`);
+}
 
 // 2b) Standalone wish dock placement & author credit parity
 for (const [label, doc] of [['index.html', html], ['1File HTML', oneFile]]) {
@@ -135,8 +140,13 @@ function bootApp({ initialKey = '', savedState = null, fetchImpl, innerWidth = 1
   // Real scene star state mirroring scene3d.js launch/status/get/restore contract
   const stars = [];
   const sceneApi = {
+    unlockedWishCalls: [],
+    finalStarUnlockedCalls: 0,
     init(_canvas, opts) { sceneApi.callbacks = opts.callbacks; },
-    setBowColor() {}, setCustomOrnaments() {}, setWishUnlocked() {}, setConstellationAwakened() {},
+    setBowColor() {}, setCustomOrnaments() {},
+    setWishUnlocked(idx) { sceneApi.unlockedWishCalls.push(idx); },
+    unlockFinalStar() { sceneApi.finalStarUnlockedCalls++; },
+    setConstellationAwakened() {},
     getBowRgb: () => [255, 143, 171], getCustomOrnaments: () => [],
     launchPersonalWishStar(wishText, senderName, emailStatus) {
       stars.push({
@@ -378,6 +388,30 @@ function bootApp({ initialKey = '', savedState = null, fetchImpl, innerWidth = 1
     assert.equal(h.getEl('wishDockWrap').classList.contains('expanded'), false, 'mobile dock must collapse after submit');
     assert.equal(h.getEl('wishPillCount').textContent, '1');
     assert.equal(h.getEl('wishHeaderCount').textContent, '1');
+  }
+
+  // 11) Legacy localStorage unlockedWishes & voucherActivated must be ignored on boot and omitted on save
+  {
+    const h = bootApp({
+      initialKey: 'demo-key',
+      savedState: {
+        v: 2,
+        unlockedWishes: [0, 1, 2, 3, 4, 5],
+        voucherActivated: true,
+        userWishStars3D: [{ wishText: 'Keep me', targetAz: 1, targetR: 1, targetY: 1 }]
+      }
+    });
+    assert.equal(h.getEl('progressBadgeText').textContent, 'Đã mở 0/6 lời chúc');
+    assert.equal(h.getEl('progressBadge').classList.contains('unlocked'), false);
+    assert.equal(h.getEl('letterHudBtn').hidden, true);
+    assert.equal(h.getEl('mLetterBtn').hidden, true);
+    assert.equal(h.sceneApi.unlockedWishCalls.length, 0);
+    assert.equal(h.sceneApi.finalStarUnlockedCalls, 0);
+    assert.equal(h.stars.length, 1);
+
+    await h.getEl('sfxToggleBtn').click();
+    assert.equal(h.getStored().unlockedWishes, undefined);
+    assert.equal(h.getStored().voucherActivated, undefined);
   }
 
   console.log('ALL WISH DELIVERY CHECKS PASSED');
