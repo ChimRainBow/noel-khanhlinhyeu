@@ -5299,7 +5299,15 @@
       if (putCell(pt.c, pt.r, pt.z - 1.6, ID_AT, 255, 240, 155)) {
         emitBloom(pt.c, pt.r, 255, 175, 205, 2.2, 0.6);
       }
-      userStarHitboxes.push({ x: pt.sxCss, y: pt.syCss, r: 22, wishText: ws.wishText, z: pt.z });
+      userStarHitboxes.push({
+        x: pt.sxCss,
+        y: pt.syCss,
+        r: 22,
+        wishText: ws.wishText,
+        senderName: ws.senderName || '',
+        starIdx: i,
+        z: pt.z
+      });
     }
 
     // 6) Saturated Twinkling Fairy Lights on Branch Tips (7.5s - 9.0s, [#22] back-hemisphere depth dimming!)
@@ -6708,7 +6716,7 @@
     for (let i = 0; i < userStarHitboxes.length; i++) {
       const us = userStarHitboxes[i];
       if (Math.hypot(x - us.x, y - us.y) <= us.r) {
-        if (callbacks.onUserStarClick) callbacks.onUserStarClick(us.wishText);
+        if (callbacks.onUserStarClick) callbacks.onUserStarClick(us.wishText, us.senderName, us.starIdx);
         return;
       }
     }
@@ -7112,23 +7120,32 @@
     return n;
   }
 
-  function launchPersonalWishStar(wishText) {
+  function launchPersonalWishStar(wishText, senderName, emailStatus) {
     if (activeMorph !== 'tree') setMorphShape('tree');
     const hF = 0.24 + Math.random() * 0.58;
     const az = Math.random() * Math.PI * 2;
     const r = treeMaxReachAt(hF) + 0.068;
     userWishStars3D.push({
       wishText,
+      senderName: typeof senderName === 'string' ? senderName.trim() : '',
+      emailStatus: typeof emailStatus === 'string' ? emailStatus : 'local',
       prog: 0,
       targetAz: az,
       targetR: r,
       targetY: hF * 1.94
     });
+    return userWishStars3D.length - 1;
+  }
+
+  function setUserWishStarStatus(idx, status) {
+    if (userWishStars3D[idx]) userWishStars3D[idx].emailStatus = status;
   }
 
   function getUserWishStars() {
     return userWishStars3D.map((w) => ({
       wishText: w.wishText,
+      senderName: w.senderName || '',
+      emailStatus: w.emailStatus || 'local',
       targetAz: w.targetAz,
       targetR: w.targetR,
       targetY: w.targetY
@@ -7142,8 +7159,14 @@
       const w = list[i];
       if (!w || typeof w.wishText !== 'string' || !w.wishText.trim()) continue;
       if (!isFinite(w.targetAz) || !isFinite(w.targetR) || !isFinite(w.targetY)) continue;
+      const rawStatus = w.emailStatus;
+      const normalizedStatus = rawStatus === 'sent' ? 'sent'
+        : (rawStatus === 'sending' || rawStatus === 'failed') ? 'failed'
+        : 'local';
       userWishStars3D.push({
         wishText: w.wishText,
+        senderName: typeof w.senderName === 'string' ? w.senderName.trim() : '',
+        emailStatus: normalizedStatus,
         prog: 1,
         targetAz: Number(w.targetAz),
         targetR: Number(w.targetR),
@@ -7232,6 +7255,7 @@
     undoLastOrnament,
     clearCustomOrnaments,
     launchPersonalWishStar,
+    setUserWishStarStatus,
     getUserWishStars,
     restoreUserWishStars,
     launchFireworkAt,

@@ -10,6 +10,11 @@
   const HUD_IDLE_MS = 6500;
   const INTRO_REVEAL_MS = 12000;
   const AVATAR_SRC = './assets/linh-avatar.jpg';
+  // shortcut: Web3Forms key sits in client HTML (write-only, 250/month free cap); move behind a serverless proxy if spam or volume exceeds free tier
+  const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+  const WISH_SEND_TIMEOUT_MS = 12000;
+  const WISH_MAX_LEN = 240;
+  const SENDER_MAX_LEN = 60;
 
   const WISHES = [
     {
@@ -227,6 +232,53 @@
     }[m]));
   }
 
+  function getWeb3FormsKey() {
+    return String(window.WISH_WEB3FORMS_KEY || '').trim();
+  }
+
+  function sanitizeSingleLine(str, maxLen) {
+    return String(str || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen);
+  }
+
+  async function sendWishToOwner(wishText, senderName) {
+    const key = getWeb3FormsKey();
+    if (!key) return { ok: false, reason: 'unconfigured' };
+    const safeSender = sanitizeSingleLine(senderName, SENDER_MAX_LEN);
+    const safeWish = sanitizeSingleLine(wishText, WISH_MAX_LEN);
+    const fd = new FormData();
+    fd.append('access_key', key);
+    fd.append('subject', safeSender ? `Điều ước Giáng Sinh từ ${safeSender}` : 'Điều ước Giáng Sinh mới');
+    fd.append('from_name', safeSender || 'Người gửi ẩn danh');
+    fd.append('message', [
+      `Người gửi: ${safeSender || 'Ẩn danh'}`,
+      `Điều ước: "${safeWish}"`,
+      `Thời gian: ${new Date().toLocaleString('vi-VN')}`,
+      `Nguồn: ${window.location.protocol === 'file:' ? 'Mở trực tiếp từ file HTML (file://)' : window.location.origin + window.location.pathname}`
+    ].join('\n'));
+    fd.append('botcheck', '');
+
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timerId = controller ? setTimeout(() => controller.abort(), WISH_SEND_TIMEOUT_MS) : null;
+    try {
+      // No custom headers so FormData stays a CORS-simple POST (works on https:// and file:// Origin: null)
+      const res = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        body: fd,
+        signal: controller ? controller.signal : undefined
+      });
+      let payload = null;
+      try { payload = await res.json(); } catch (_e) {}
+      if (res.ok && (!payload || payload.success !== false)) {
+        return { ok: true };
+      }
+      return { ok: false, reason: (payload && payload.message) ? String(payload.message) : `http_${res.status}` };
+    } catch (err) {
+      return { ok: false, reason: (err && err.name === 'AbortError') ? 'timeout' : 'network' };
+    } finally {
+      if (timerId !== null) clearTimeout(timerId);
+    }
+  }
+
   function rgbToHex(rgb) {
     if (!Array.isArray(rgb) || rgb.length !== 3) return DEFAULT_BOW_HEX;
     return '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
@@ -309,6 +361,7 @@
   const ornamentCountTxt = document.getElementById('ornamentCountTxt');
   const undoOrnamentBtn = document.getElementById('undoOrnamentBtn');
   const clearOrnamentsBtn = document.getElementById('clearOrnamentsBtn');
+  const wishSenderInput = document.getElementById('wishSenderInput');
   const personalWishInput = document.getElementById('personalWishInput');
   const sendWishStarBtn = document.getElementById('sendWishStarBtn');
   const wishStarsList = document.getElementById('wishStarsList');
@@ -379,6 +432,7 @@
   let handTimerId = null;
   let lastPinchTrigger = 0;
   let lastHeartTrigger = 0;
+  let isSendingWish = false;
 
   /* ------------------------------------------------------------------------
      PERSISTENCE SNAPSHOT
@@ -2448,19 +2502,53 @@
     });
   }
 
-  function openPersonalStarModal(wishText) {
+  function openPersonalStarModal(wishText, senderName, starIdx) {
     playCrystalChime(880, 1.1);
+    const api = window.AsciiScene3D;
+    const star = (Number.isInteger(starIdx) && api && api.getUserWishStars) ? api.getUserWishStars()[starIdx] : null;
+    const emailStatus = star ? star.emailStatus : 'local';
+    const cleanSender = typeof senderName === 'string' && senderName.trim()
+      ? senderName.trim()
+      : (star && star.senderName ? star.senderName : '');
+    const canRetry = emailStatus === 'failed' && Boolean(getWeb3FormsKey()) && Number.isInteger(starIdx);
+    const statusHTML = emailStatus === 'sent'
+      ? '<p class="wish-modal-status">✓ Đã gửi điều ước tới người tặng</p>'
+      : emailStatus === 'failed'
+        ? '<p class="wish-modal-status failed">⚠ Chưa gửi được qua email — bạn có thể bấm thử gửi lại bên dưới.</p>'
+        : '';
     openModalWithHTML(`
-      <span class="card-pill-tag">Ngôi Sao Điều Ước Của Khánh Linh</span>
+      <span class="card-pill-tag">${cleanSender ? `Ngôi Sao Điều Ước · ${escapeHTML(cleanSender)}` : 'Ngôi Sao Điều Ước Giáng Sinh'}</span>
       <h3 class="card-heading">Điều Ước Đang Tỏa Sáng Trên Cây</h3>
-      <div class="scratch-box" style="min-height:108px;">
+      <div class="scratch-box" style="min-height:108px;flex-direction:column;">
         <p class="scratch-wish-text">“${escapeHTML(wishText)}”</p>
+        ${cleanSender ? `<p class="wish-modal-sender">— ${escapeHTML(cleanSender)}</p>` : ''}
       </div>
-      <div class="scratch-footer" style="justify-content:flex-end;">
+      ${statusHTML}
+      <div class="scratch-footer" style="justify-content:${canRetry ? 'space-between' : 'flex-end'};">
+        ${canRetry ? '<button class="secondary-rose-btn" id="retryStarWishBtn" type="button">Thử gửi lại email</button>' : ''}
         <button class="primary-pink-btn" id="closeStarWishBtn" type="button">Mong điều ước thành hiện thực ✨</button>
       </div>
     `, false);
     document.getElementById('closeStarWishBtn').addEventListener('click', closeModal);
+    const retryBtn = document.getElementById('retryStarWishBtn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', async () => {
+        retryBtn.disabled = true;
+        retryBtn.textContent = 'Đang gửi...';
+        const result = await sendWishToOwner(wishText, cleanSender);
+        if (result.ok) {
+          if (api && api.setUserWishStarStatus) api.setUserWishStarStatus(starIdx, 'sent');
+          refreshDecorDrawerUI();
+          persistCurrentState();
+          showToast('Đã gửi điều ước thành công tới người tặng ✨');
+          openPersonalStarModal(wishText, cleanSender, starIdx);
+        } else {
+          retryBtn.disabled = false;
+          retryBtn.textContent = 'Thử gửi lại email';
+          showToast('Vẫn chưa gửi được email, hãy kiểm tra kết nối mạng nhé.');
+        }
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -2769,16 +2857,22 @@
     if (clearOrnamentsBtn) clearOrnamentsBtn.disabled = ornaments.length === 0;
 
     if (wishStarsList) {
-      wishStarsList.innerHTML = stars.map((st, idx) => `
-        <button class="wish-star-chip" type="button" data-wstar-idx="${idx}">
-          <span aria-hidden="true">⭐</span>
-          <span>${escapeHTML(st.wishText)}</span>
+      wishStarsList.innerHTML = stars.map((st, idx) => {
+        const failed = st.emailStatus === 'failed';
+        const label = st.senderName
+          ? `${escapeHTML(st.senderName)}: ${escapeHTML(st.wishText)}`
+          : escapeHTML(st.wishText);
+        return `
+        <button class="wish-star-chip${failed ? ' wish-star-failed' : ''}" type="button" data-wstar-idx="${idx}">
+          <span aria-hidden="true">${failed ? '⚠️' : '⭐'}</span>
+          <span>${label}</span>
         </button>
-      `).join('');
+      `;
+      }).join('');
       wishStarsList.querySelectorAll('.wish-star-chip').forEach((chip) => {
         chip.addEventListener('click', () => {
           const i = Number(chip.getAttribute('data-wstar-idx'));
-          if (stars[i]) openPersonalStarModal(stars[i].wishText);
+          if (stars[i]) openPersonalStarModal(stars[i].wishText, stars[i].senderName, i);
         });
       });
     }
@@ -2881,26 +2975,58 @@
     });
   }
 
-  function submitPersonalWish() {
-    const val = personalWishInput.value.trim();
+  async function submitPersonalWish() {
+    if (isSendingWish) return;
+    const val = sanitizeSingleLine(personalWishInput.value, WISH_MAX_LEN);
+    const sender = sanitizeSingleLine(wishSenderInput ? wishSenderInput.value : '', SENDER_MAX_LEN);
     if (!val) {
-      showToast('Khánh Linh hãy nhập một điều ước trước khi gửi nhé ✨');
+      showToast('Hãy nhập một điều ước trước khi gửi nhé ✨');
+      personalWishInput.focus();
       return;
     }
     personalWishInput.value = '';
     setDecorDrawerOpen(false);
     playSparkleChord();
     triggerHaptic([10, 20, 10]);
-    window.AsciiScene3D.launchPersonalWishStar(val);
+    const hasKey = Boolean(getWeb3FormsKey());
+    const starIdx = window.AsciiScene3D.launchPersonalWishStar(val, sender, hasKey ? 'sending' : 'local');
     refreshDecorDrawerUI();
     persistCurrentState();
-    showToast('Điều ước đã hóa thành ngôi sao bay lên cây thông! Chạm vào sao để đọc lại nhé.');
+    if (!hasKey) {
+      console.warn('[WishEmail] Chưa dán Web3Forms Access Key vào window.WISH_WEB3FORMS_KEY trong index.html / Giang_Sinh_Khuong_Khanh_Linh_1File.html.');
+      showToast('Điều ước đã hóa thành sao sáng! (Chưa gắn key nhận email)');
+      return;
+    }
+    isSendingWish = true;
+    sendWishStarBtn.disabled = true;
+    showToast('Ngôi sao điều ước đang bay lên & gửi tới người tặng ✨');
+    try {
+      const result = await sendWishToOwner(val, sender);
+      if (window.AsciiScene3D.setUserWishStarStatus) {
+        window.AsciiScene3D.setUserWishStarStatus(starIdx, result.ok ? 'sent' : 'failed');
+      }
+      refreshDecorDrawerUI();
+      persistCurrentState();
+      if (result.ok) {
+        showToast('Điều ước đã hóa thành sao sáng & gửi thành công tới người tặng ✨');
+      } else {
+        showToast('Sao đã đậu lên cây nhưng chưa gửi được email — chạm vào sao để thử gửi lại nhé.');
+      }
+    } finally {
+      isSendingWish = false;
+      sendWishStarBtn.disabled = false;
+    }
   }
 
   sendWishStarBtn.addEventListener('click', submitPersonalWish);
   personalWishInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') submitPersonalWish();
   });
+  if (wishSenderInput) {
+    wishSenderInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') personalWishInput.focus();
+    });
+  }
 
   if (resetAllBtn) {
     resetAllBtn.addEventListener('click', () => {
@@ -2972,7 +3098,7 @@
         triggerHaptic(6);
         markEasterEggDiscovered('chime');
       },
-      onUserStarClick: (wishText) => openPersonalStarModal(wishText),
+      onUserStarClick: (wishText, senderName, starIdx) => openPersonalStarModal(wishText, senderName, starIdx),
       onSnowShake: () => {
         playWinterWindSfx();
         triggerHaptic(12);

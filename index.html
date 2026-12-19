@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+  <!-- Dán Web3Forms Access Key (lấy miễn phí tại https://web3forms.com) vào giữa dấu nháy dưới đây để nhận điều ước qua email -->
+  <script>window.WISH_WEB3FORMS_KEY = 'b3f09688-5ba8-461a-9f57-d2e1597f45cf';</script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body data-sky="aurora">
@@ -369,9 +371,10 @@
     </div>
 
     <div class="drawer-section drawer-section-last">
-      <span class="drawer-label">Viết điều ước Giáng Sinh của Khánh Linh (hóa thành sao sáng đậu lên cây):</span>
+      <span class="drawer-label">Viết điều ước Giáng Sinh (hóa thành sao sáng &amp; gửi tới người tặng):</span>
+      <input class="wish-input wish-sender-input" id="wishSenderInput" type="text" maxlength="60" placeholder="Tên của bạn (tùy chọn)..." autocomplete="name" aria-label="Tên người gửi điều ước (tùy chọn)" />
       <div class="wish-input-group">
-        <input class="wish-input" id="personalWishInput" type="text" maxlength="160" placeholder="Nhập điều ước của Linh..." />
+        <input class="wish-input" id="personalWishInput" type="text" maxlength="240" placeholder="Nhập điều ước của bạn..." aria-label="Nội dung điều ước Giáng Sinh" />
         <button class="wish-send-btn" id="sendWishStarBtn" type="button">
           <span>Gửi điều ước</span>
           <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

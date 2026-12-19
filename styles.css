@@ -1338,6 +1338,8 @@ body.zen-mode .zen-restore-btn {
   bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   z-index: 28;
   width: min(92vw, 336px);
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
   padding: 18px;
   border-radius: 24px;
   background: rgba(20, 9, 22, 0.94);
@@ -1497,6 +1499,11 @@ body.zen-mode .zen-restore-btn {
   transform: scale(0.96);
 }
 
+.wish-sender-input {
+  width: 100%;
+  margin-bottom: 7px;
+}
+
 .wish-input-group {
   display: flex;
   gap: 7px;
@@ -1548,6 +1555,13 @@ body.zen-mode .zen-restore-btn {
 
 .wish-send-btn:active {
   transform: scale(0.96);
+}
+
+.wish-send-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .ornament-count {
@@ -1641,6 +1655,31 @@ body.zen-mode .zen-restore-btn {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.wish-star-chip.wish-star-failed {
+  border-color: rgba(255, 130, 145, 0.45);
+  background: rgba(255, 93, 143, 0.14);
+}
+
+.wish-modal-sender {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #8f3858;
+  font-style: italic;
+  text-align: center;
+}
+
+.wish-modal-status {
+  margin-top: 10px;
+  font-size: 11.8px;
+  font-weight: 500;
+  color: #6c4054;
+  text-align: center;
+}
+
+.wish-modal-status.failed {
+  color: #b4234a;
 }
 
 .drawer-reset-footer {
@@ -2029,6 +2068,12 @@ body.zen-mode .zen-restore-btn {
 
 .secondary-rose-btn:active {
   transform: scale(0.96);
+}
+
+.secondary-rose-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
 }
 
 /* Unlimited Noel Voucher Styling */
