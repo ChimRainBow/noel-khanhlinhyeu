@@ -2,14 +2,15 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Đêm Giáng Sinh An Lành — Khương Khánh Linh ✨</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23160916'/%3E%3Cpath d='M16 4l2.4 7.2L26 13.5l-7.6 2.3L16 23l-2.4-7.2L6 13.5l7.6-2.3L16 4z' fill='%23ffe5a8'/%3E%3Ccircle cx='16' cy='13.5' r='2' fill='%23ff8fab'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body data-sky="pastel">
+<body data-sky="aurora">
   <!-- Full-Screen TrueColor 24-bit ASCII 3D Canvas on #000000 -->
   <canvas id="asciiCanvas" aria-label="Hoạt cảnh Đêm Giáng Sinh ASCII 3D TrueColor dành tặng Khương Khánh Linh"></canvas>
 
@@ -22,6 +23,9 @@
   <!-- Background Song: Chẳng Giống Giáng Sinh -->
   <audio id="bgAudio" src="./assets/chang-giong-giang-sinh.mp3" preload="auto" loop></audio>
 
+  <!-- Champagne Gold Transition Flash -->
+  <div class="champagne-flash" id="champagneFlash" aria-hidden="true"></div>
+
   <!-- Opening Scene: Floating Blush-Pink Envelope with Glowing Heart Wax Seal -->
   <div class="envelope-stage" id="envelopeStage">
     <div class="envelope-wrapper" id="envelopeWrapper" role="button" tabindex="0" aria-label="Chạm để mở phong bì quà Giáng Sinh">
@@ -33,43 +37,75 @@
       <div class="envelope-pocket"></div>
       <div class="envelope-flap"></div>
       <div class="wax-seal" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        <svg class="wax-seal-svg" viewBox="0 0 84 84">
+          <defs>
+            <path id="waxDateArc" d="M 11,43 A 31,31 0 0,0 73,43" />
+          </defs>
+          <path class="wax-heart-shadow" d="M42 59.5l-2.3-2.1C31 49.4 25.5 44.3 25.5 38.1c0-5 3.9-8.9 8.9-8.9 2.8 0 5.5 1.3 7.6 3.5 2.1-2.2 4.8-3.5 7.6-3.5 5 0 8.9 3.9 8.9 8.9 0 6.2-5.5 11.3-14.2 19.3L42 59.5z" />
+          <path class="wax-heart-main" d="M42 58.6l-2.2-2C31.3 48.8 26 43.9 26 37.9c0-4.8 3.7-8.5 8.5-8.5 2.7 0 5.3 1.3 7.5 3.4 2.2-2.1 4.8-3.4 7.5-3.4 4.8 0 8.5 3.7 8.5 8.5 0 6-5.3 10.9-13.8 18.7L42 58.6z" />
+          <text class="wax-monogram-shadow" x="42" y="45.8" text-anchor="middle">KL</text>
+          <text class="wax-monogram" x="42" y="44.9" text-anchor="middle">KL</text>
+          <text class="wax-date">
+            <textPath href="#waxDateArc" startOffset="50%" text-anchor="middle">24 · 12 · 2026</textPath>
+          </text>
         </svg>
       </div>
     </div>
 
     <p class="envelope-hint">
-      “Có một món quà Giáng sinh gửi tới <strong>Khương Khánh Linh</strong> — Chạm để mở”
+      <span class="hint-eyebrow">Món quà Giáng Sinh gửi riêng</span>
+      <span class="hint-main"><strong>Khương Khánh Linh</strong> <span class="hint-cta">Chạm để mở →</span></span>
     </p>
   </div>
 
-  <!-- Airy Glass HUD Controls -->
+  <!-- Airy Liquid Glass HUD Controls -->
   <div class="hud-layer" id="hudLayer">
-    <!-- Top Bar: Mini Vinyl Player + Progress + Santa Gift Counter + 3 View Modes + Sky + Zen -->
+    <!-- Top Bar: Mini Vinyl Player + Progress + 3 View Modes + Auto Rotate + Zen -->
     <header class="top-hud">
       <div class="top-left-cluster hud-interactive">
-        <div class="music-pill">
-          <div class="mini-vinyl" id="miniVinyl" title="Bật/tắt nhạc">
-            <img src="./assets/linh-avatar.jpg" alt="Khương Khánh Linh" />
+        <div class="music-pill" id="musicPill">
+          <div class="vinyl-wrap">
+            <svg class="vinyl-progress-ring" viewBox="0 0 36 36" aria-hidden="true">
+              <circle class="vinyl-ring-track" cx="18" cy="18" r="16.2" />
+              <circle class="vinyl-ring-fill" id="vinylProgressCircle" cx="18" cy="18" r="16.2" />
+            </svg>
+            <div class="mini-vinyl" id="miniVinyl" title="Bật/tắt nhạc">
+              <img src="./assets/linh-avatar.jpg" alt="Khương Khánh Linh" />
+            </div>
           </div>
           <div class="music-info">
             <span class="music-title">Chẳng Giống Giáng Sinh</span>
-            <span class="music-sub"><span id="musicTimeTxt">0:00</span> · Khánh Linh</span>
+            <span class="music-sub">
+              <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="musicTimeTxt">0:00</span> · Khánh Linh
+            </span>
           </div>
-          <button class="mini-play-btn" id="miniPlayBtn" type="button" aria-label="Phát hoặc dừng nhạc">❚❚</button>
+          <button class="mini-play-btn" id="miniPlayBtn" type="button" aria-label="Phát hoặc dừng nhạc">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.4" />
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.4" />
+            </svg>
+          </button>
+          <div class="music-seek-bar" id="musicSeekBar" role="slider" aria-label="Tua tiến độ bài hát" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="music-seek-track">
+              <div class="music-seek-fill" id="musicSeekFill"></div>
+            </div>
+          </div>
         </div>
 
-        <button class="progress-badge" id="progressBadge" type="button" title="Lau tuyết đủ 3 lời chúc để mở khóa quà cuối trên ngôi sao đỉnh cây">
-          <span>🎁</span>
-          <span>Đã mở 0/3 lời chúc</span>
+        <button class="progress-badge" id="progressBadge" type="button" title="Lau tuyết đủ 6 lời chúc để mở khóa quà cuối trên ngôi sao đỉnh cây">
+          <svg class="ui-icon badge-icon" id="progressBadgeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="8" width="18" height="4" rx="1" />
+            <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+            <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+          </svg>
+          <span id="progressBadgeText">Đã mở 0/6 lời chúc</span>
         </button>
 
-        <div class="gift-drop-badge" title="Số hộp quà Ông già Noel đã thả xuống đồi tuyết">
-          <span>🛷</span>
-          <span class="hide-sm">Quà Santa:</span>
-          <strong id="santaGiftCount">0</strong>
-        </div>
+        <button class="pill-btn letter-hud-btn" id="letterHudBtn" type="button" hidden title="Đọc lá thư tay đêm Noel dành riêng cho Khánh Linh" aria-label="Lá thư tay đêm Noel">
+          <span aria-hidden="true">💌</span>
+          <span class="hide-sm">Thư tay</span>
+        </button>
       </div>
 
       <div class="top-right-cluster hud-interactive">
@@ -80,21 +116,35 @@
           <button class="seg-btn" data-view-mode="santa" type="button">Chỉ Santa &amp; Xe trượt</button>
         </div>
 
-        <!-- 3 Night Sky Atmospheres -->
-        <div class="segmented-pill" role="group" aria-label="Đổi hiệu ứng bầu trời đêm">
-          <button class="seg-btn sky-btn active" data-sky-mode="pastel" type="button">Đêm Sao</button>
-          <button class="seg-btn sky-btn" data-sky-mode="aurora" type="button">Cực Quang</button>
-          <button class="seg-btn sky-btn" data-sky-mode="sunset" type="button">Ánh Hồng</button>
-        </div>
-
-        <button class="pill-btn active" id="autoRotateBtn" type="button" title="Bật/tắt tự động xoay cây thông 3D">
-          <span>🔄</span>
+        <button class="pill-btn active" id="autoRotateBtn" type="button" title="Bật/tắt tự động xoay cây thông 3D" aria-label="Tự động xoay">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
           <span class="hide-sm">Tự xoay</span>
         </button>
 
-        <button class="pill-btn" id="zenModeBtn" type="button" title="Ẩn giao diện để ngắm cảnh đêm tuyết hoặc quay Story">
-          <span>👁️</span>
+        <button class="pill-btn" id="choreoModeBtn" type="button" title="Chế độ trình diễn tự động khớp từng giây theo nhịp nhạc" aria-label="Xem trình diễn">
+          <span aria-hidden="true">🎬</span>
+          <span class="hide-sm">Xem trình diễn</span>
+        </button>
+
+        <button class="pill-btn" id="zenModeBtn" type="button" title="Ẩn giao diện để ngắm cảnh đêm tuyết hoặc quay Story" aria-label="Quay Story">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
           <span class="hide-sm">Quay Story</span>
+        </button>
+
+        <button class="pill-btn secret-log-btn" id="secretLogBtn" type="button" title="Nhật ký 7 điều bí mật đêm Noel" aria-label="Nhật ký 7 điều bí mật">
+          <span aria-hidden="true">🧭</span>
+          <span class="secret-count-pill" id="secretCountText">0/7</span>
+        </button>
+
+        <button class="pill-btn sfx-toggle-btn active" id="sfxToggleBtn" type="button" title="Bật/tắt hiệu ứng âm thanh môi trường (SFX)" aria-label="Hiệu ứng âm thanh" aria-pressed="true">
+          <span id="sfxIcon" aria-hidden="true">🔔</span>
+          <span class="hide-sm" id="sfxLabel">SFX</span>
         </button>
       </div>
     </header>
@@ -102,74 +152,175 @@
     <!-- Left Floating Rail: 4-Shape 3D Particle Morphing -->
     <nav class="left-rail hud-interactive" aria-label="Biến hình hạt sáng 3D">
       <div class="rail-label">Biến hình 3D</div>
-      <button class="morph-btn active" data-morph="tree" type="button" title="Cây thông Noel 3D">
-        <span>🎄</span>
+      <button class="morph-btn active" data-morph="tree" type="button" title="Cây thông Noel 3D" aria-label="Cây thông">
+        <svg class="ui-icon icon-pine" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 3 5 7h-2.5l4.5 6H5l4.5-6H7l5-7Z" />
+          <path d="M12 16v5" />
+        </svg>
         <span class="morph-txt">Cây thông</span>
       </button>
-      <button class="morph-btn" data-morph="heart" type="button" title="Trái tim 3D khối tròn đầy">
-        <span>💗</span>
+      <button class="morph-btn" data-morph="heart" type="button" title="Trái tim 3D khối tròn đầy" aria-label="Trái tim 3D">
+        <svg class="ui-icon icon-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20.5s-7.5-4.7-9.3-9A5.4 5.4 0 0 1 12 6.4a5.4 5.4 0 0 1 9.3 5.1c-1.8 4.3-9.3 9-9.3 9Z" />
+        </svg>
         <span class="morph-txt">Trái tim 3D</span>
       </button>
-      <button class="morph-btn" data-morph="name" type="button" title="Thư pháp Khánh Linh 3D">
-        <span>✨</span>
+      <button class="morph-btn" data-morph="name" type="button" title="Thư pháp Khánh Linh 3D" aria-label="Khánh Linh">
+        <svg class="ui-icon icon-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z" />
+          <path d="M19 4v3M17.5 5.5h3" />
+        </svg>
         <span class="morph-txt">Khánh Linh</span>
       </button>
-      <button class="morph-btn" data-morph="snowflake" type="button" title="Bông tuyết pha lê 3D">
-        <span>❄️</span>
+      <button class="morph-btn" data-morph="snowflake" type="button" title="Bông tuyết pha lê 3D" aria-label="Bông tuyết">
+        <svg class="ui-icon icon-ice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07" />
+          <path d="m10 4 2 2 2-2M10 20l2-2 2 2M4 10l2 2-2 2M20 10l-2 2 2 2" />
+        </svg>
         <span class="morph-txt">Bông tuyết</span>
       </button>
     </nav>
 
     <!-- Right Floating Rail: Mic Blow, Hand Gestures, DIY Decorate & Snapshot -->
-    <aside class="right-rail hud-interactive">
-      <button class="pill-btn" id="micBlowBtn" type="button" title="Bật micro và thổi nhẹ để tạo cơn gió tuyết toàn màn hình">
-        <span>🌬️</span>
+    <aside class="right-rail hud-interactive" aria-label="Tương tác đêm tuyết">
+      <div class="rail-label">Tương tác</div>
+      <button class="rail-action-btn" id="micBlowBtn" type="button" title="Bật micro và thổi nhẹ để tạo cơn gió tuyết toàn màn hình" aria-label="Thổi tuyết">
+        <svg class="ui-icon icon-ice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" />
+          <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
+          <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
+        </svg>
         <span class="hide-sm">Thổi tuyết</span>
       </button>
-      <button class="pill-btn" id="handGestureBtn" type="button" title="Điều khiển bằng cử chỉ tay qua Camera AI">
-        <span>✋</span>
+      <button class="rail-action-btn" id="handGestureBtn" type="button" title="Điều khiển bằng cử chỉ tay qua Camera AI" aria-label="Cử chỉ tay">
+        <svg class="ui-icon icon-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 11V6a2 2 0 0 0-4 0v4" />
+          <path d="M14 10V4a2 2 0 0 0-4 0v6" />
+          <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+          <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+        </svg>
         <span class="hide-sm">Cử chỉ tay</span>
       </button>
-      <button class="pill-btn" id="decorToggleBtn" type="button" title="Đổi màu nơ, gắn kẹo gậy & gửi sao điều ước">
-        <span>🎀</span>
+      <button class="rail-action-btn" id="decorToggleBtn" type="button" title="Đổi màu nơ, gắn kẹo gậy & gửi sao điều ước" aria-label="Trang trí và ước" aria-expanded="false" aria-controls="decorDrawer">
+        <svg class="ui-icon icon-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5" />
+        </svg>
         <span class="hide-sm">Trang trí &amp; Ước</span>
       </button>
-      <button class="pill-btn" id="snapshotBtn" type="button" title="Chụp ảnh đêm Giáng Sinh ASCII TrueColor tải về máy">
-        <span>📸</span>
+      <button class="rail-action-btn" id="snapshotBtn" type="button" title="Chụp ảnh đêm Giáng Sinh ASCII TrueColor tải về máy" aria-label="Chụp kỷ niệm">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
+          <circle cx="12" cy="13" r="3" />
+        </svg>
         <span class="hide-sm">Chụp kỷ niệm</span>
       </button>
     </aside>
 
-    <!-- Bottom Quick-Access Bar: 3 Frosted Wish Cards + 6-Photo Polaroid Memories -->
+    <!-- Mobile Unified Tools FAB (replaces left/right rails at <= 920px) -->
+    <button class="mobile-tools-fab hud-interactive" id="mobileToolsBtn" type="button" aria-expanded="false" aria-controls="mobileToolsPanel" aria-label="Mở bảng công cụ đêm Noel">
+      <span>✦ Công cụ</span>
+    </button>
+
+    <!-- Bottom Quick-Access Bar: 6 Frosted Wish Cards + 6-Photo Polaroid Memories -->
     <footer class="bottom-hud hud-interactive">
       <button class="wish-quick-btn" data-wish="0" type="button">
-        <span>🎀</span>
+        <span class="wish-dot" style="--dot:#ff8fab;" aria-hidden="true"></span>
         <span>Lời chúc 1</span>
       </button>
       <button class="wish-quick-btn" data-wish="1" type="button">
-        <span>🎁</span>
+        <span class="wish-dot" style="--dot:#ffe29a;" aria-hidden="true"></span>
         <span>Lời chúc 2</span>
       </button>
       <button class="wish-quick-btn" data-wish="2" type="button">
-        <span>🤍</span>
+        <span class="wish-dot" style="--dot:#f6eef4;" aria-hidden="true"></span>
         <span>Lời chúc 3</span>
       </button>
-      <span class="hud-divider"></span>
-      <button class="wish-quick-btn" id="openGalleryBtn" type="button">
-        <span>🖼️</span>
+      <button class="wish-quick-btn" data-wish="3" type="button">
+        <span class="wish-dot" style="--dot:#ffaec9;" aria-hidden="true"></span>
+        <span>Lời chúc 4</span>
+      </button>
+      <button class="wish-quick-btn" data-wish="4" type="button">
+        <span class="wish-dot" style="--dot:#ff5d8f;" aria-hidden="true"></span>
+        <span>Lời chúc 5</span>
+      </button>
+      <button class="wish-quick-btn" data-wish="5" type="button">
+        <span class="wish-dot" style="--dot:#ffd275;" aria-hidden="true"></span>
+        <span>Lời chúc 6</span>
+      </button>
+      <span class="hud-divider" aria-hidden="true"></span>
+      <button class="wish-quick-btn gallery-quick-btn" id="openGalleryBtn" type="button">
+        <svg class="ui-icon ui-icon-sm icon-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <circle cx="9" cy="9" r="1.5" />
+          <path d="m21 15-4.6-4.6a2 2 0 0 0-2.8 0L6 18" />
+        </svg>
         <span>Ảnh của Linh (6)</span>
       </button>
     </footer>
   </div>
 
+  <!-- Skip Opening Intro Pill (Visible only during 12s clean intro) -->
+  <button class="skip-intro-btn" id="skipIntroBtn" type="button">Bỏ qua mở màn ›</button>
+
+  <!-- Choreography Mode Exit Pill -->
+  <button class="choreo-exit-btn" id="choreoExitBtn" type="button">✕ Thoát trình diễn</button>
+
+  <!-- Mobile Unified Tools Frosted Drawer (<= 920px) -->
+  <section class="mobile-tools-panel" id="mobileToolsPanel" aria-label="Bảng công cụ di động">
+    <div class="drawer-head">
+      <span class="drawer-title">✦ Công cụ đêm Noel</span>
+      <button class="drawer-close" id="mobileToolsCloseBtn" type="button" aria-label="Đóng bảng công cụ">
+        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="mobile-tools-group">
+      <span class="drawer-label">Biến hình 3D</span>
+      <div class="mobile-tools-grid">
+        <button class="mtool-btn active" data-mobile-morph="tree" type="button">🎄 Cây thông</button>
+        <button class="mtool-btn" data-mobile-morph="heart" type="button">💗 Trái tim 3D</button>
+        <button class="mtool-btn" data-mobile-morph="name" type="button">✨ Khánh Linh</button>
+        <button class="mtool-btn" data-mobile-morph="snowflake" type="button">❄️ Bông tuyết</button>
+      </div>
+    </div>
+    <div class="mobile-tools-group">
+      <span class="drawer-label">Tương tác &amp; Phép màu</span>
+      <div class="mobile-tools-grid">
+        <button class="mtool-btn" id="mMicBtn" type="button">🌬️ Thổi tuyết</button>
+        <button class="mtool-btn" id="mHandBtn" type="button">🖐️ Cử chỉ tay</button>
+        <button class="mtool-btn" id="mDecorBtn" type="button">🎀 Trang trí &amp; Ước</button>
+        <button class="mtool-btn" id="mSnapshotBtn" type="button">📸 Chụp Polaroid</button>
+        <button class="mtool-btn" id="mChoreoBtn" type="button">🎬 Xem trình diễn</button>
+        <button class="mtool-btn" id="mSecretBtn" type="button">🧭 Bí mật <span id="mSecretCountText">0/7</span></button>
+        <button class="mtool-btn active" id="mSfxBtn" type="button">🔔 <span id="mSfxLabel">Hiệu ứng: Bật</span></button>
+        <button class="mtool-btn" id="mLetterBtn" type="button" hidden>💌 Thư tay Noel</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Zen Mode Restore Eye Icon -->
-  <button class="zen-restore-btn" id="zenRestoreBtn" type="button" title="Hiện lại giao diện điều khiển" aria-label="Hiện giao diện">👁️</button>
+  <button class="zen-restore-btn" id="zenRestoreBtn" type="button" title="Hiện lại giao diện điều khiển" aria-label="Hiện giao diện">
+    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  </button>
 
   <!-- DIY Decorate & Personal Shooting-Star Wish Drawer -->
   <section class="decor-drawer" id="decorDrawer" aria-label="Góc tự trang trí và gửi điều ước">
     <div class="drawer-head">
-      <span class="drawer-title">🎀 Tự Trang Trí &amp; Gửi Sao Điều Ước</span>
-      <button class="drawer-close" id="drawerCloseBtn" type="button" aria-label="Đóng bảng">×</button>
+      <span class="drawer-title">
+        <svg class="ui-icon icon-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z" />
+        </svg>
+        Tự Trang Trí &amp; Gửi Sao Điều Ước
+      </span>
+      <button class="drawer-close" id="drawerCloseBtn" type="button" aria-label="Đóng bảng">
+        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
     </div>
 
     <div class="drawer-section">
@@ -195,39 +346,73 @@
     </div>
 
     <div class="drawer-section">
-      <span class="drawer-label">Gắn thêm phụ kiện lên cây thông 3D:</span>
+      <span class="drawer-label">Gắn thêm phụ kiện lên cây thông 3D <span class="ornament-count" id="ornamentCountTxt">(0/24)</span>:</span>
       <div class="spawn-row">
-        <button class="spawn-btn" id="addCandyBtn" type="button">🍬 + Kẹo gậy</button>
-        <button class="spawn-btn" id="addBaubleBtn" type="button">🔮 + Quả châu</button>
+        <button class="spawn-btn" id="addCandyBtn" type="button">
+          <svg class="ui-icon ui-icon-sm icon-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="M7 21 15.5 7.5a3.5 3.5 0 0 0-6-3.6L8 6.4" />
+          </svg>
+          <span>+ Kẹo gậy</span>
+        </button>
+        <button class="spawn-btn" id="addBaubleBtn" type="button">
+          <svg class="ui-icon ui-icon-sm icon-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="14" r="7" />
+            <path d="M10 4h4v3h-4z" />
+          </svg>
+          <span>+ Quả châu</span>
+        </button>
+      </div>
+      <div class="ornament-manage-row">
+        <button class="manage-btn" id="undoOrnamentBtn" type="button" disabled>↩ Hoàn tác</button>
+        <button class="manage-btn" id="clearOrnamentsBtn" type="button" disabled>🧹 Dọn phụ kiện</button>
       </div>
     </div>
 
-    <div class="drawer-section" style="margin-bottom:0;">
+    <div class="drawer-section drawer-section-last">
       <span class="drawer-label">Viết điều ước Giáng Sinh của Khánh Linh (hóa thành sao sáng đậu lên cây):</span>
       <div class="wish-input-group">
         <input class="wish-input" id="personalWishInput" type="text" maxlength="160" placeholder="Nhập điều ước của Linh..." />
-        <button class="wish-send-btn" id="sendWishStarBtn" type="button">Gửi điều ước ✨</button>
+        <button class="wish-send-btn" id="sendWishStarBtn" type="button">
+          <span>Gửi điều ước</span>
+          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+          </svg>
+        </button>
       </div>
+      <div class="wish-stars-list" id="wishStarsList" aria-label="Danh sách sao điều ước đã gửi"></div>
+    </div>
+
+    <div class="drawer-reset-footer">
+      <button class="reset-all-btn" id="resetAllBtn" type="button">↺ Chơi lại từ đầu</button>
     </div>
   </section>
 
   <!-- MediaPipe Hand Gesture Preview Box (Hidden until enabled) -->
   <div class="hand-cam-box" id="handCamBox">
+    <div class="hand-legend" aria-label="Chú thích cử chỉ tay">🖐️ Bung sao · 👌 Mở thiệp · 🫶 Bắn tim</div>
     <div class="hand-video-wrap">
       <video id="handVideo" playsinline muted></video>
     </div>
-    <div class="hand-status" id="handStatus">🖐️ Xòe tay · 🤏 Chụm ngón · 🫶 Tim</div>
+    <div class="hand-led-row" id="handLedRow" data-state="idle">
+      <span class="hand-led-dot" aria-hidden="true"></span>
+      <span class="hand-led-label" id="handLedLabel">Chưa thấy bàn tay</span>
+    </div>
+    <div class="hand-status" id="handStatus">Đưa bàn tay vào khung hình nhé ✨</div>
   </div>
 
   <!-- Universal Pastel Modal (Scratch-to-Reveal Cards, Unlimited Voucher, Polaroid Album, Personal Star) -->
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Đóng">×</button>
+      <button class="modal-close-btn" id="modalCloseBtn" type="button" aria-label="Đóng">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
       <div id="modalContentHost"></div>
     </div>
   </div>
 
-  <div class="toast-banner" id="toastBanner"></div>
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 
   <script src="./scene3d.js"></script>
   <script src="./app.js"></script>
