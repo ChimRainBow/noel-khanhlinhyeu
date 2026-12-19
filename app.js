@@ -361,6 +361,12 @@
   const ornamentCountTxt = document.getElementById('ornamentCountTxt');
   const undoOrnamentBtn = document.getElementById('undoOrnamentBtn');
   const clearOrnamentsBtn = document.getElementById('clearOrnamentsBtn');
+  const wishDockWrap = document.getElementById('wishDockWrap');
+  const wishDockToggle = document.getElementById('wishDockToggle');
+  const wishDockCollapseBtn = document.getElementById('wishDockCollapseBtn');
+  const wishDock = document.getElementById('wishDock');
+  const wishPillCount = document.getElementById('wishPillCount');
+  const wishHeaderCount = document.getElementById('wishHeaderCount');
   const wishSenderInput = document.getElementById('wishSenderInput');
   const personalWishInput = document.getElementById('personalWishInput');
   const sendWishStarBtn = document.getElementById('sendWishStarBtn');
@@ -381,6 +387,7 @@
      STATE
   ------------------------------------------------------------------------ */
   let hasEnteredWorld = false;
+  let wishDockUserToggled = false;
   let introRevealTimer = null;
   let hudIdleTimer = null;
   let resetConfirmTimer = null;
@@ -1038,6 +1045,8 @@
     if (modalBackdrop.classList.contains('open')) return false;
     if (decorDrawer.classList.contains('open')) return false;
     if (mobileToolsPanel && mobileToolsPanel.classList.contains('open')) return false;
+    if (isWishDockFocused()) return false;
+    if (isCompactWishViewport() && isWishDockOpen()) return false;
     return true;
   }
 
@@ -1382,6 +1391,8 @@
   function startChoreographyMode() {
     if (choreoActive) return;
     if (document.body.classList.contains('intro-clean')) finishIntroReveal(true);
+    blurWishDockIfFocused();
+    if (isCompactWishViewport()) setWishDockOpen(false);
     setDecorDrawerOpen(false);
     setMobileToolsOpen(false);
     document.body.classList.remove('zen-mode');
@@ -1426,10 +1437,50 @@
   if (choreoExitBtn) choreoExitBtn.addEventListener('click', () => stopChoreographyMode(false));
 
   /* ------------------------------------------------------------------------
-     DRAWERS (DECOR & MOBILE TOOLS PANEL)
+     DRAWERS (WISH DOCK, DECOR & MOBILE TOOLS PANEL)
   ------------------------------------------------------------------------ */
+  function isCompactWishViewport() {
+    return window.innerWidth <= 920 || window.innerHeight <= 600;
+  }
+
+  function isWishDockFocused() {
+    return Boolean(
+      wishDock &&
+      typeof wishDock.contains === 'function' &&
+      document.activeElement &&
+      wishDock.contains(document.activeElement)
+    );
+  }
+
+  function blurWishDockIfFocused() {
+    if (isWishDockFocused() && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+  }
+
+  function isWishDockOpen() {
+    return Boolean(wishDockWrap && wishDockWrap.classList.contains('expanded'));
+  }
+
+  function setWishDockOpen(open) {
+    if (!wishDockWrap) return;
+    const next = Boolean(open);
+    if (next && isCompactWishViewport()) {
+      setMobileToolsOpen(false);
+      setDecorDrawerOpen(false);
+    }
+    if (!next) blurWishDockIfFocused();
+    wishDockWrap.classList.toggle('expanded', next);
+    if (wishDockToggle) wishDockToggle.setAttribute('aria-expanded', String(next));
+    if (next) refreshDecorDrawerUI();
+    resetHudIdleTimer();
+  }
+
   function setDecorDrawerOpen(open) {
-    if (open) setMobileToolsOpen(false);
+    if (open) {
+      setMobileToolsOpen(false);
+      if (isCompactWishViewport()) setWishDockOpen(false);
+    }
     decorDrawer.classList.toggle('open', open);
     decorToggleBtn.classList.toggle('active', open);
     decorToggleBtn.setAttribute('aria-expanded', String(open));
@@ -1440,7 +1491,10 @@
 
   function setMobileToolsOpen(open) {
     if (!mobileToolsPanel || !mobileToolsBtn) return;
-    if (open) decorDrawer.classList.remove('open');
+    if (open) {
+      decorDrawer.classList.remove('open');
+      if (isCompactWishViewport()) setWishDockOpen(false);
+    }
     mobileToolsPanel.classList.toggle('open', open);
     mobileToolsBtn.setAttribute('aria-expanded', String(open));
     resetHudIdleTimer();
@@ -1475,6 +1529,7 @@
     clearModalTimers();
     activeLightboxIdx = -1;
     setMobileToolsOpen(false);
+    if (isCompactWishViewport()) setWishDockOpen(false);
     const cardEl = modalBackdrop.querySelector('.modal-card');
     if (cardEl) cardEl.classList.toggle('wide-wish-card', Boolean(isWideCard));
     modalContentHost.innerHTML = html;
@@ -1521,6 +1576,8 @@
         setDecorDrawerOpen(false);
       } else if (mobileToolsPanel && mobileToolsPanel.classList.contains('open')) {
         setMobileToolsOpen(false);
+      } else if (isWishDockOpen() && (isCompactWishViewport() || isWishDockFocused())) {
+        setWishDockOpen(false);
       }
       return;
     }
@@ -2856,6 +2913,13 @@
     if (undoOrnamentBtn) undoOrnamentBtn.disabled = ornaments.length === 0;
     if (clearOrnamentsBtn) clearOrnamentsBtn.disabled = ornaments.length === 0;
 
+    const starCount = stars.length;
+    [wishPillCount, wishHeaderCount].forEach((badge) => {
+      if (!badge) return;
+      badge.hidden = starCount === 0;
+      badge.textContent = String(starCount);
+    });
+
     if (wishStarsList) {
       wishStarsList.innerHTML = stars.map((st, idx) => {
         const failed = st.emailStatus === 'failed';
@@ -2888,6 +2952,26 @@
     });
   }
 
+  if (wishDockToggle) {
+    wishDockToggle.addEventListener('click', () => {
+      wishDockUserToggled = true;
+      setWishDockOpen(true);
+    });
+  }
+  if (wishDockCollapseBtn) {
+    wishDockCollapseBtn.addEventListener('click', () => {
+      wishDockUserToggled = true;
+      setWishDockOpen(false);
+    });
+  }
+  if (wishDock) {
+    wishDock.addEventListener('focusin', resetHudIdleTimer);
+    wishDock.addEventListener('focusout', resetHudIdleTimer);
+  }
+  window.addEventListener('resize', () => {
+    if (!wishDockUserToggled) setWishDockOpen(!isCompactWishViewport());
+  });
+
   decorToggleBtn.addEventListener('click', () => {
     setDecorDrawerOpen(!decorDrawer.classList.contains('open'));
   });
@@ -2899,6 +2983,7 @@
   asciiCanvas.addEventListener('pointerdown', (e) => {
     if (decorDrawer.classList.contains('open')) setDecorDrawerOpen(false);
     if (mobileToolsPanel && mobileToolsPanel.classList.contains('open')) setMobileToolsOpen(false);
+    if (isCompactWishViewport() && isWishDockOpen()) setWishDockOpen(false);
 
     if (choreoActive) {
       const now = performance.now();
@@ -2985,7 +3070,7 @@
       return;
     }
     personalWishInput.value = '';
-    setDecorDrawerOpen(false);
+    if (isCompactWishViewport()) setWishDockOpen(false);
     playSparkleChord();
     triggerHaptic([10, 20, 10]);
     const hasKey = Boolean(getWeb3FormsKey());
@@ -3057,6 +3142,8 @@
 
   // Zen / Story Mode
   zenModeBtn.addEventListener('click', () => {
+    blurWishDockIfFocused();
+    if (isCompactWishViewport()) setWishDockOpen(false);
     setDecorDrawerOpen(false);
     setMobileToolsOpen(false);
     document.body.classList.add('zen-mode');
@@ -3141,6 +3228,7 @@
   });
 
   // Restore saved progress, decorations, wish stars, voucher stamp, secret log & SFX
+  setWishDockOpen(!isCompactWishViewport());
   applySavedState();
   syncMusicProgressUI();
 })();

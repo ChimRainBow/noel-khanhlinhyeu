@@ -203,11 +203,11 @@
         </svg>
         <span class="hide-sm">Cử chỉ tay</span>
       </button>
-      <button class="rail-action-btn" id="decorToggleBtn" type="button" title="Đổi màu nơ, gắn kẹo gậy & gửi sao điều ước" aria-label="Trang trí và ước" aria-expanded="false" aria-controls="decorDrawer">
+      <button class="rail-action-btn" id="decorToggleBtn" type="button" title="Đổi màu ruy-băng &amp; gắn thêm phụ kiện lên cây thông 3D" aria-label="Trang trí cây thông" aria-expanded="false" aria-controls="decorDrawer">
         <svg class="ui-icon icon-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5" />
         </svg>
-        <span class="hide-sm">Trang trí &amp; Ước</span>
+        <span class="hide-sm">Trang trí</span>
       </button>
       <button class="rail-action-btn" id="snapshotBtn" type="button" title="Chụp ảnh đêm Giáng Sinh ASCII TrueColor tải về máy" aria-label="Chụp kỷ niệm">
         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -222,6 +222,46 @@
     <button class="mobile-tools-fab hud-interactive" id="mobileToolsBtn" type="button" aria-expanded="false" aria-controls="mobileToolsPanel" aria-label="Mở bảng công cụ đêm Noel">
       <span>✦ Công cụ</span>
     </button>
+
+    <!-- Standalone Floating Wish Dock (Always accessible outside Decor Drawer) -->
+    <div class="wish-dock-wrap hud-interactive" id="wishDockWrap">
+      <button class="wish-dock-pill" id="wishDockToggle" type="button" aria-expanded="false" aria-controls="wishDock" aria-label="Mở khung gửi điều ước Giáng Sinh">
+        <svg class="ui-icon ui-icon-sm icon-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+        </svg>
+        <span>Gửi điều ước</span>
+        <span class="wish-count-pill" id="wishPillCount" hidden>0</span>
+      </button>
+
+      <section class="wish-dock" id="wishDock" aria-label="Gửi điều ước Giáng Sinh">
+        <div class="wish-dock-head">
+          <span class="wish-dock-title">
+            <svg class="ui-icon ui-icon-sm icon-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+            </svg>
+            <span>Gửi Điều Ước Giáng Sinh</span>
+            <span class="wish-count-pill" id="wishHeaderCount" hidden>0</span>
+          </span>
+          <button class="wish-dock-collapse" id="wishDockCollapseBtn" type="button" title="Thu gọn khung điều ước" aria-label="Thu gọn khung điều ước">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+        <p class="wish-dock-sub">Hóa thành sao sáng trên cây &amp; gửi tới người tặng ✨</p>
+        <input class="wish-input wish-sender-input" id="wishSenderInput" type="text" maxlength="60" placeholder="Tên của bạn (tùy chọn)..." autocomplete="name" aria-label="Tên người gửi điều ước (tùy chọn)" />
+        <div class="wish-input-group">
+          <input class="wish-input" id="personalWishInput" type="text" maxlength="240" placeholder="Nhập điều ước của bạn..." aria-label="Nội dung điều ước Giáng Sinh" />
+          <button class="wish-send-btn" id="sendWishStarBtn" type="button" aria-label="Gửi điều ước">
+            <span>Gửi</span>
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+            </svg>
+          </button>
+        </div>
+        <div class="wish-stars-list" id="wishStarsList" aria-label="Danh sách sao điều ước đã gửi"></div>
+      </section>
+    </div>
 
     <!-- Bottom Quick-Access Bar: 6 Frosted Wish Cards + 6-Photo Polaroid Memories -->
     <footer class="bottom-hud hud-interactive">
@@ -291,7 +331,7 @@
       <div class="mobile-tools-grid">
         <button class="mtool-btn" id="mMicBtn" type="button">🌬️ Thổi tuyết</button>
         <button class="mtool-btn" id="mHandBtn" type="button">🖐️ Cử chỉ tay</button>
-        <button class="mtool-btn" id="mDecorBtn" type="button">🎀 Trang trí &amp; Ước</button>
+        <button class="mtool-btn" id="mDecorBtn" type="button">🎀 Trang trí cây</button>
         <button class="mtool-btn" id="mSnapshotBtn" type="button">📸 Chụp Polaroid</button>
         <button class="mtool-btn" id="mChoreoBtn" type="button">🎬 Xem trình diễn</button>
         <button class="mtool-btn" id="mSecretBtn" type="button">🧭 Bí mật <span id="mSecretCountText">0/7</span></button>
@@ -309,14 +349,20 @@
     </svg>
   </button>
 
-  <!-- DIY Decorate & Personal Shooting-Star Wish Drawer -->
-  <section class="decor-drawer" id="decorDrawer" aria-label="Góc tự trang trí và gửi điều ước">
+  <!-- Author Signature (Bottom-Right Corner) -->
+  <div class="author-credit" id="authorCredit" aria-label="Tác giả: Ng Văn Tuyển">
+    <span class="author-credit-mark" aria-hidden="true">✦</span>
+    <span class="author-credit-name">Ng Văn Tuyển</span>
+  </div>
+
+  <!-- DIY Decorate Drawer -->
+  <section class="decor-drawer" id="decorDrawer" aria-label="Góc tự trang trí cây thông">
     <div class="drawer-head">
       <span class="drawer-title">
         <svg class="ui-icon icon-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z" />
         </svg>
-        Tự Trang Trí &amp; Gửi Sao Điều Ước
+        Tự Trang Trí Cây Thông
       </span>
       <button class="drawer-close" id="drawerCloseBtn" type="button" aria-label="Đóng bảng">
         <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -347,7 +393,7 @@
       </div>
     </div>
 
-    <div class="drawer-section">
+    <div class="drawer-section drawer-section-last">
       <span class="drawer-label">Gắn thêm phụ kiện lên cây thông 3D <span class="ornament-count" id="ornamentCountTxt">(0/24)</span>:</span>
       <div class="spawn-row">
         <button class="spawn-btn" id="addCandyBtn" type="button">
@@ -368,21 +414,6 @@
         <button class="manage-btn" id="undoOrnamentBtn" type="button" disabled>↩ Hoàn tác</button>
         <button class="manage-btn" id="clearOrnamentsBtn" type="button" disabled>🧹 Dọn phụ kiện</button>
       </div>
-    </div>
-
-    <div class="drawer-section drawer-section-last">
-      <span class="drawer-label">Viết điều ước Giáng Sinh (hóa thành sao sáng &amp; gửi tới người tặng):</span>
-      <input class="wish-input wish-sender-input" id="wishSenderInput" type="text" maxlength="60" placeholder="Tên của bạn (tùy chọn)..." autocomplete="name" aria-label="Tên người gửi điều ước (tùy chọn)" />
-      <div class="wish-input-group">
-        <input class="wish-input" id="personalWishInput" type="text" maxlength="240" placeholder="Nhập điều ước của bạn..." aria-label="Nội dung điều ước Giáng Sinh" />
-        <button class="wish-send-btn" id="sendWishStarBtn" type="button">
-          <span>Gửi điều ước</span>
-          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
-          </svg>
-        </button>
-      </div>
-      <div class="wish-stars-list" id="wishStarsList" aria-label="Danh sách sao điều ước đã gửi"></div>
     </div>
 
     <div class="drawer-reset-footer">

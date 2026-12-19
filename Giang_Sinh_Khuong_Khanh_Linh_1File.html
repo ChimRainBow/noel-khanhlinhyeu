@@ -544,6 +544,7 @@ input:focus-visible,
 .hud-layer .left-rail,
 .hud-layer .right-rail,
 .hud-layer .bottom-hud,
+.hud-layer .wish-dock-wrap,
 .hud-layer .mobile-tools-fab {
   transition: opacity 0.22s ease, transform 0.72s var(--ease-spring);
 }
@@ -552,9 +553,15 @@ input:focus-visible,
 .hud-layer.hud-idle .left-rail,
 .hud-layer.hud-idle .right-rail,
 .hud-layer.hud-idle .bottom-hud,
+.hud-layer.hud-idle .wish-dock-wrap,
 .hud-layer.hud-idle .mobile-tools-fab {
   opacity: 0.35;
   transition: opacity 0.6s ease, transform 0.72s var(--ease-spring);
+}
+
+.hud-layer.hud-idle .wish-dock-wrap:hover,
+.hud-layer.hud-idle .wish-dock-wrap:focus-within {
+  opacity: 1;
 }
 
 .hud-layer .progress-badge,
@@ -563,6 +570,7 @@ input:focus-visible,
 .hud-layer .left-rail,
 .hud-layer .right-rail,
 .hud-layer .bottom-hud,
+.hud-layer .wish-dock-wrap,
 .hud-layer .mobile-tools-fab {
   transition: opacity 0.72s var(--ease-spring), transform 0.72s var(--ease-spring);
 }
@@ -592,6 +600,18 @@ body.intro-clean .hud-layer .bottom-hud {
   opacity: 0 !important;
   pointer-events: none !important;
   transform: translate3d(-50%, 18px, 0);
+}
+
+body.intro-clean .hud-layer .wish-dock-wrap {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(-16px, 10px, 0);
+}
+
+.hud-layer:not(.visible) .wish-dock-wrap,
+body.zen-mode .hud-layer .wish-dock-wrap,
+body.choreo-mode .hud-layer .wish-dock-wrap {
+  pointer-events: none !important;
 }
 
 body.intro-clean .hud-layer .mobile-tools-fab {
@@ -627,7 +647,7 @@ body.intro-clean .sky-lyrics-layer {
 }
 
 .skip-intro-btn {
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(52px + env(safe-area-inset-bottom, 0px));
   right: 16px;
 }
 
@@ -1181,7 +1201,7 @@ body.zen-mode .zen-restore-btn {
 .left-rail,
 .right-rail {
   position: absolute;
-  top: 50%;
+  top: clamp(156px, 31%, 320px);
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
@@ -1512,6 +1532,143 @@ body.zen-mode .zen-restore-btn {
   transform: scale(0.96);
 }
 
+/* ==========================================================================
+   STANDALONE FLOATING WISH DOCK (ALWAYS ACCESSIBLE OUTSIDE DECOR DRAWER)
+   ========================================================================== */
+.wish-dock-wrap {
+  position: fixed;
+  left: 14px;
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  z-index: 23;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.wish-dock-pill {
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 229, 168, 0.52);
+  background: linear-gradient(135deg, rgba(255, 93, 143, 0.36), rgba(20, 9, 22, 0.86));
+  color: #fff9fb;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.64), 0 0 18px rgba(255, 148, 178, 0.28);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wish-dock-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--champagne);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72), 0 0 24px rgba(255, 229, 168, 0.36);
+}
+
+.wish-dock-pill:active {
+  transform: scale(0.96);
+}
+
+.wish-dock-wrap.expanded .wish-dock-pill {
+  display: none;
+}
+
+.wish-dock {
+  display: none;
+  width: min(312px, calc(100vw - 28px));
+  max-height: calc(100dvh - 150px);
+  overflow-y: auto;
+  padding: 13px 14px;
+  border-radius: 20px;
+  background: rgba(19, 9, 22, 0.84);
+  border: 1px solid rgba(255, 229, 168, 0.38);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.76), 0 1px 0 rgba(255, 240, 248, 0.14) inset, 0 0 24px rgba(255, 148, 178, 0.12);
+}
+
+.wish-dock-wrap.expanded .wish-dock {
+  display: block;
+  animation: wishDockIn 0.24s var(--ease-spring);
+}
+
+@keyframes wishDockIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.wish-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.wish-dock-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.6px;
+  font-weight: 700;
+  color: var(--champagne);
+  letter-spacing: -0.01em;
+}
+
+.wish-dock-sub {
+  font-size: 11px;
+  line-height: 1.38;
+  color: var(--text-muted);
+  margin-bottom: 9px;
+}
+
+.wish-dock-collapse {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--pill-bg);
+  color: var(--text-main);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-spring);
+}
+
+.wish-dock-collapse:hover {
+  background: rgba(255, 148, 178, 0.24);
+  border-color: var(--champagne);
+}
+
+.wish-dock-collapse:active {
+  transform: scale(0.92);
+}
+
+.wish-count-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 229, 168, 0.2);
+  border: 1px solid rgba(255, 229, 168, 0.48);
+  color: #fff6dc;
+}
+
+.wish-count-pill[hidden] {
+  display: none !important;
+}
+
 .wish-sender-input {
   width: 100%;
   margin-bottom: 7px;
@@ -1532,6 +1689,8 @@ body.zen-mode .zen-restore-btn {
   color: #ffffff;
   font-family: inherit;
   font-size: 12.4px;
+  user-select: text;
+  -webkit-user-select: text;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
@@ -1632,8 +1791,8 @@ body.zen-mode .zen-restore-btn {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  margin-top: 10px;
-  max-height: 110px;
+  margin-top: 8px;
+  max-height: 82px;
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -1730,10 +1889,67 @@ body.zen-mode .zen-restore-btn {
 /* ==========================================================================
    MEDIAPIPE HAND GESTURE PREVIEW WIDGET
 ========================================================================== */
+/* ==========================================================================
+   AUTHOR SIGNATURE (BOTTOM-RIGHT CORNER)
+   ========================================================================== */
+.author-credit {
+  position: fixed;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 14;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(16, 9, 19, 0.56);
+  border: 1px solid rgba(255, 229, 168, 0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  user-select: none;
+  transition: right 0.25s var(--ease-spring), bottom 0.25s var(--ease-spring), opacity 0.3s ease;
+}
+
+.hud-layer:not(.visible) ~ .author-credit {
+  z-index: 41;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+.author-credit-mark {
+  font-size: 10px;
+  line-height: 1;
+  color: var(--champagne);
+  opacity: 0.9;
+}
+
+.author-credit-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 12.2px;
+  letter-spacing: 0.02em;
+  color: rgba(255, 246, 250, 0.92);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+
+body.intro-clean .author-credit,
+body.choreo-mode .author-credit {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+body.zen-mode .author-credit {
+  right: 68px;
+  bottom: calc(25px + env(safe-area-inset-bottom, 0px));
+  opacity: 0.82;
+}
+
 .hand-cam-box {
   position: fixed;
-  left: 14px;
-  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  right: 14px;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
   z-index: 26;
   width: 214px;
   border-radius: 18px;
@@ -2607,6 +2823,21 @@ body.zen-mode .zen-restore-btn {
   }
 }
 
+@media (max-width: 1120px) {
+  .author-credit {
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  }
+  .hud-layer:not(.visible) ~ .author-credit,
+  body.intro-clean .author-credit,
+  body.choreo-mode .author-credit {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  body.zen-mode .author-credit {
+    right: 68px;
+    bottom: calc(25px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (max-width: 920px) {
   .top-hud {
     top: calc(8px + env(safe-area-inset-top, 0px));
@@ -2646,6 +2877,45 @@ body.zen-mode .zen-restore-btn {
     top: 44%;
     transform: translateY(-50%);
     z-index: 22;
+  }
+
+  .wish-dock-wrap {
+    left: 10px;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .wish-dock-wrap.expanded {
+    right: 10px;
+  }
+
+  .wish-dock-pill {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 11.4px;
+  }
+
+  .wish-dock {
+    width: 100%;
+    max-height: 68dvh;
+  }
+
+  .author-credit {
+    right: 10px;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 10px;
+  }
+
+  .author-credit-name {
+    font-size: 11.4px;
+  }
+
+  .hand-cam-box {
+    right: 10px;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast-banner {
+    bottom: calc(94px + env(safe-area-inset-bottom, 0px));
   }
 
   .decor-drawer {
@@ -2866,6 +3136,7 @@ body.zen-mode .zen-restore-btn {
   .hand-led-row[data-state="active"] .hand-led-dot,
   .champagne-flash.active,
   .voucher-activated-stamp.stamped,
+  .wish-dock-wrap.expanded .wish-dock,
   .letter-cursor {
     animation: none !important;
   }
@@ -3069,11 +3340,11 @@ body.zen-mode .zen-restore-btn {
         </svg>
         <span class="hide-sm">Cử chỉ tay</span>
       </button>
-      <button class="rail-action-btn" id="decorToggleBtn" type="button" title="Đổi màu nơ, gắn kẹo gậy & gửi sao điều ước" aria-label="Trang trí và ước" aria-expanded="false" aria-controls="decorDrawer">
+      <button class="rail-action-btn" id="decorToggleBtn" type="button" title="Đổi màu ruy-băng &amp; gắn thêm phụ kiện lên cây thông 3D" aria-label="Trang trí cây thông" aria-expanded="false" aria-controls="decorDrawer">
         <svg class="ui-icon icon-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5" />
         </svg>
-        <span class="hide-sm">Trang trí &amp; Ước</span>
+        <span class="hide-sm">Trang trí</span>
       </button>
       <button class="rail-action-btn" id="snapshotBtn" type="button" title="Chụp ảnh đêm Giáng Sinh ASCII TrueColor tải về máy" aria-label="Chụp kỷ niệm">
         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3088,6 +3359,46 @@ body.zen-mode .zen-restore-btn {
     <button class="mobile-tools-fab hud-interactive" id="mobileToolsBtn" type="button" aria-expanded="false" aria-controls="mobileToolsPanel" aria-label="Mở bảng công cụ đêm Noel">
       <span>✦ Công cụ</span>
     </button>
+
+    <!-- Standalone Floating Wish Dock (Always accessible outside Decor Drawer) -->
+    <div class="wish-dock-wrap hud-interactive" id="wishDockWrap">
+      <button class="wish-dock-pill" id="wishDockToggle" type="button" aria-expanded="false" aria-controls="wishDock" aria-label="Mở khung gửi điều ước Giáng Sinh">
+        <svg class="ui-icon ui-icon-sm icon-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+        </svg>
+        <span>Gửi điều ước</span>
+        <span class="wish-count-pill" id="wishPillCount" hidden>0</span>
+      </button>
+
+      <section class="wish-dock" id="wishDock" aria-label="Gửi điều ước Giáng Sinh">
+        <div class="wish-dock-head">
+          <span class="wish-dock-title">
+            <svg class="ui-icon ui-icon-sm icon-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+            </svg>
+            <span>Gửi Điều Ước Giáng Sinh</span>
+            <span class="wish-count-pill" id="wishHeaderCount" hidden>0</span>
+          </span>
+          <button class="wish-dock-collapse" id="wishDockCollapseBtn" type="button" title="Thu gọn khung điều ước" aria-label="Thu gọn khung điều ước">
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+        <p class="wish-dock-sub">Hóa thành sao sáng trên cây &amp; gửi tới người tặng ✨</p>
+        <input class="wish-input wish-sender-input" id="wishSenderInput" type="text" maxlength="60" placeholder="Tên của bạn (tùy chọn)..." autocomplete="name" aria-label="Tên người gửi điều ước (tùy chọn)" />
+        <div class="wish-input-group">
+          <input class="wish-input" id="personalWishInput" type="text" maxlength="240" placeholder="Nhập điều ước của bạn..." aria-label="Nội dung điều ước Giáng Sinh" />
+          <button class="wish-send-btn" id="sendWishStarBtn" type="button" aria-label="Gửi điều ước">
+            <span>Gửi</span>
+            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+            </svg>
+          </button>
+        </div>
+        <div class="wish-stars-list" id="wishStarsList" aria-label="Danh sách sao điều ước đã gửi"></div>
+      </section>
+    </div>
 
     <!-- Bottom Quick-Access Bar: 6 Frosted Wish Cards + 6-Photo Polaroid Memories -->
     <footer class="bottom-hud hud-interactive">
@@ -3157,7 +3468,7 @@ body.zen-mode .zen-restore-btn {
       <div class="mobile-tools-grid">
         <button class="mtool-btn" id="mMicBtn" type="button">🌬️ Thổi tuyết</button>
         <button class="mtool-btn" id="mHandBtn" type="button">🖐️ Cử chỉ tay</button>
-        <button class="mtool-btn" id="mDecorBtn" type="button">🎀 Trang trí &amp; Ước</button>
+        <button class="mtool-btn" id="mDecorBtn" type="button">🎀 Trang trí cây</button>
         <button class="mtool-btn" id="mSnapshotBtn" type="button">📸 Chụp Polaroid</button>
         <button class="mtool-btn" id="mChoreoBtn" type="button">🎬 Xem trình diễn</button>
         <button class="mtool-btn" id="mSecretBtn" type="button">🧭 Bí mật <span id="mSecretCountText">0/7</span></button>
@@ -3175,14 +3486,20 @@ body.zen-mode .zen-restore-btn {
     </svg>
   </button>
 
-  <!-- DIY Decorate & Personal Shooting-Star Wish Drawer -->
-  <section class="decor-drawer" id="decorDrawer" aria-label="Góc tự trang trí và gửi điều ước">
+  <!-- Author Signature (Bottom-Right Corner) -->
+  <div class="author-credit" id="authorCredit" aria-label="Tác giả: Ng Văn Tuyển">
+    <span class="author-credit-mark" aria-hidden="true">✦</span>
+    <span class="author-credit-name">Ng Văn Tuyển</span>
+  </div>
+
+  <!-- DIY Decorate Drawer -->
+  <section class="decor-drawer" id="decorDrawer" aria-label="Góc tự trang trí cây thông">
     <div class="drawer-head">
       <span class="drawer-title">
         <svg class="ui-icon icon-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z" />
         </svg>
-        Tự Trang Trí &amp; Gửi Sao Điều Ước
+        Tự Trang Trí Cây Thông
       </span>
       <button class="drawer-close" id="drawerCloseBtn" type="button" aria-label="Đóng bảng">
         <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -3213,7 +3530,7 @@ body.zen-mode .zen-restore-btn {
       </div>
     </div>
 
-    <div class="drawer-section">
+    <div class="drawer-section drawer-section-last">
       <span class="drawer-label">Gắn thêm phụ kiện lên cây thông 3D <span class="ornament-count" id="ornamentCountTxt">(0/24)</span>:</span>
       <div class="spawn-row">
         <button class="spawn-btn" id="addCandyBtn" type="button">
@@ -3234,21 +3551,6 @@ body.zen-mode .zen-restore-btn {
         <button class="manage-btn" id="undoOrnamentBtn" type="button" disabled>↩ Hoàn tác</button>
         <button class="manage-btn" id="clearOrnamentsBtn" type="button" disabled>🧹 Dọn phụ kiện</button>
       </div>
-    </div>
-
-    <div class="drawer-section drawer-section-last">
-      <span class="drawer-label">Viết điều ước Giáng Sinh (hóa thành sao sáng &amp; gửi tới người tặng):</span>
-      <input class="wish-input wish-sender-input" id="wishSenderInput" type="text" maxlength="60" placeholder="Tên của bạn (tùy chọn)..." autocomplete="name" aria-label="Tên người gửi điều ước (tùy chọn)" />
-      <div class="wish-input-group">
-        <input class="wish-input" id="personalWishInput" type="text" maxlength="240" placeholder="Nhập điều ước của bạn..." aria-label="Nội dung điều ước Giáng Sinh" />
-        <button class="wish-send-btn" id="sendWishStarBtn" type="button">
-          <span>Gửi điều ước</span>
-          <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
-          </svg>
-        </button>
-      </div>
-      <div class="wish-stars-list" id="wishStarsList" aria-label="Danh sách sao điều ước đã gửi"></div>
     </div>
 
     <div class="drawer-reset-footer">
@@ -10924,6 +11226,12 @@ body.zen-mode .zen-restore-btn {
   const ornamentCountTxt = document.getElementById('ornamentCountTxt');
   const undoOrnamentBtn = document.getElementById('undoOrnamentBtn');
   const clearOrnamentsBtn = document.getElementById('clearOrnamentsBtn');
+  const wishDockWrap = document.getElementById('wishDockWrap');
+  const wishDockToggle = document.getElementById('wishDockToggle');
+  const wishDockCollapseBtn = document.getElementById('wishDockCollapseBtn');
+  const wishDock = document.getElementById('wishDock');
+  const wishPillCount = document.getElementById('wishPillCount');
+  const wishHeaderCount = document.getElementById('wishHeaderCount');
   const wishSenderInput = document.getElementById('wishSenderInput');
   const personalWishInput = document.getElementById('personalWishInput');
   const sendWishStarBtn = document.getElementById('sendWishStarBtn');
@@ -10944,6 +11252,7 @@ body.zen-mode .zen-restore-btn {
      STATE
   ------------------------------------------------------------------------ */
   let hasEnteredWorld = false;
+  let wishDockUserToggled = false;
   let introRevealTimer = null;
   let hudIdleTimer = null;
   let resetConfirmTimer = null;
@@ -11601,6 +11910,8 @@ body.zen-mode .zen-restore-btn {
     if (modalBackdrop.classList.contains('open')) return false;
     if (decorDrawer.classList.contains('open')) return false;
     if (mobileToolsPanel && mobileToolsPanel.classList.contains('open')) return false;
+    if (isWishDockFocused()) return false;
+    if (isCompactWishViewport() && isWishDockOpen()) return false;
     return true;
   }
 
@@ -11945,6 +12256,8 @@ body.zen-mode .zen-restore-btn {
   function startChoreographyMode() {
     if (choreoActive) return;
     if (document.body.classList.contains('intro-clean')) finishIntroReveal(true);
+    blurWishDockIfFocused();
+    if (isCompactWishViewport()) setWishDockOpen(false);
     setDecorDrawerOpen(false);
     setMobileToolsOpen(false);
     document.body.classList.remove('zen-mode');
@@ -11989,10 +12302,50 @@ body.zen-mode .zen-restore-btn {
   if (choreoExitBtn) choreoExitBtn.addEventListener('click', () => stopChoreographyMode(false));
 
   /* ------------------------------------------------------------------------
-     DRAWERS (DECOR & MOBILE TOOLS PANEL)
+     DRAWERS (WISH DOCK, DECOR & MOBILE TOOLS PANEL)
   ------------------------------------------------------------------------ */
+  function isCompactWishViewport() {
+    return window.innerWidth <= 920 || window.innerHeight <= 600;
+  }
+
+  function isWishDockFocused() {
+    return Boolean(
+      wishDock &&
+      typeof wishDock.contains === 'function' &&
+      document.activeElement &&
+      wishDock.contains(document.activeElement)
+    );
+  }
+
+  function blurWishDockIfFocused() {
+    if (isWishDockFocused() && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+  }
+
+  function isWishDockOpen() {
+    return Boolean(wishDockWrap && wishDockWrap.classList.contains('expanded'));
+  }
+
+  function setWishDockOpen(open) {
+    if (!wishDockWrap) return;
+    const next = Boolean(open);
+    if (next && isCompactWishViewport()) {
+      setMobileToolsOpen(false);
+      setDecorDrawerOpen(false);
+    }
+    if (!next) blurWishDockIfFocused();
+    wishDockWrap.classList.toggle('expanded', next);
+    if (wishDockToggle) wishDockToggle.setAttribute('aria-expanded', String(next));
+    if (next) refreshDecorDrawerUI();
+    resetHudIdleTimer();
+  }
+
   function setDecorDrawerOpen(open) {
-    if (open) setMobileToolsOpen(false);
+    if (open) {
+      setMobileToolsOpen(false);
+      if (isCompactWishViewport()) setWishDockOpen(false);
+    }
     decorDrawer.classList.toggle('open', open);
     decorToggleBtn.classList.toggle('active', open);
     decorToggleBtn.setAttribute('aria-expanded', String(open));
@@ -12003,7 +12356,10 @@ body.zen-mode .zen-restore-btn {
 
   function setMobileToolsOpen(open) {
     if (!mobileToolsPanel || !mobileToolsBtn) return;
-    if (open) decorDrawer.classList.remove('open');
+    if (open) {
+      decorDrawer.classList.remove('open');
+      if (isCompactWishViewport()) setWishDockOpen(false);
+    }
     mobileToolsPanel.classList.toggle('open', open);
     mobileToolsBtn.setAttribute('aria-expanded', String(open));
     resetHudIdleTimer();
@@ -12038,6 +12394,7 @@ body.zen-mode .zen-restore-btn {
     clearModalTimers();
     activeLightboxIdx = -1;
     setMobileToolsOpen(false);
+    if (isCompactWishViewport()) setWishDockOpen(false);
     const cardEl = modalBackdrop.querySelector('.modal-card');
     if (cardEl) cardEl.classList.toggle('wide-wish-card', Boolean(isWideCard));
     modalContentHost.innerHTML = html;
@@ -12084,6 +12441,8 @@ body.zen-mode .zen-restore-btn {
         setDecorDrawerOpen(false);
       } else if (mobileToolsPanel && mobileToolsPanel.classList.contains('open')) {
         setMobileToolsOpen(false);
+      } else if (isWishDockOpen() && (isCompactWishViewport() || isWishDockFocused())) {
+        setWishDockOpen(false);
       }
       return;
     }
@@ -13419,6 +13778,13 @@ body.zen-mode .zen-restore-btn {
     if (undoOrnamentBtn) undoOrnamentBtn.disabled = ornaments.length === 0;
     if (clearOrnamentsBtn) clearOrnamentsBtn.disabled = ornaments.length === 0;
 
+    const starCount = stars.length;
+    [wishPillCount, wishHeaderCount].forEach((badge) => {
+      if (!badge) return;
+      badge.hidden = starCount === 0;
+      badge.textContent = String(starCount);
+    });
+
     if (wishStarsList) {
       wishStarsList.innerHTML = stars.map((st, idx) => {
         const failed = st.emailStatus === 'failed';
@@ -13451,6 +13817,26 @@ body.zen-mode .zen-restore-btn {
     });
   }
 
+  if (wishDockToggle) {
+    wishDockToggle.addEventListener('click', () => {
+      wishDockUserToggled = true;
+      setWishDockOpen(true);
+    });
+  }
+  if (wishDockCollapseBtn) {
+    wishDockCollapseBtn.addEventListener('click', () => {
+      wishDockUserToggled = true;
+      setWishDockOpen(false);
+    });
+  }
+  if (wishDock) {
+    wishDock.addEventListener('focusin', resetHudIdleTimer);
+    wishDock.addEventListener('focusout', resetHudIdleTimer);
+  }
+  window.addEventListener('resize', () => {
+    if (!wishDockUserToggled) setWishDockOpen(!isCompactWishViewport());
+  });
+
   decorToggleBtn.addEventListener('click', () => {
     setDecorDrawerOpen(!decorDrawer.classList.contains('open'));
   });
@@ -13462,6 +13848,7 @@ body.zen-mode .zen-restore-btn {
   asciiCanvas.addEventListener('pointerdown', (e) => {
     if (decorDrawer.classList.contains('open')) setDecorDrawerOpen(false);
     if (mobileToolsPanel && mobileToolsPanel.classList.contains('open')) setMobileToolsOpen(false);
+    if (isCompactWishViewport() && isWishDockOpen()) setWishDockOpen(false);
 
     if (choreoActive) {
       const now = performance.now();
@@ -13548,7 +13935,7 @@ body.zen-mode .zen-restore-btn {
       return;
     }
     personalWishInput.value = '';
-    setDecorDrawerOpen(false);
+    if (isCompactWishViewport()) setWishDockOpen(false);
     playSparkleChord();
     triggerHaptic([10, 20, 10]);
     const hasKey = Boolean(getWeb3FormsKey());
@@ -13620,6 +14007,8 @@ body.zen-mode .zen-restore-btn {
 
   // Zen / Story Mode
   zenModeBtn.addEventListener('click', () => {
+    blurWishDockIfFocused();
+    if (isCompactWishViewport()) setWishDockOpen(false);
     setDecorDrawerOpen(false);
     setMobileToolsOpen(false);
     document.body.classList.add('zen-mode');
@@ -13704,6 +14093,7 @@ body.zen-mode .zen-restore-btn {
   });
 
   // Restore saved progress, decorations, wish stars, voucher stamp, secret log & SFX
+  setWishDockOpen(!isCompactWishViewport());
   applySavedState();
   syncMusicProgressUI();
 })();
